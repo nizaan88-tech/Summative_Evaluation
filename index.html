@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>இறுதி மதிப்பீடு (Summative Evaluation) — மொடியூல் இறுதிப்புள்ளி அட்டவணை</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@300;400;500;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Vijaya', 'Noto Serif Tamil', 'Noto Sans Tamil', 'Latha', 'Nirmala UI', 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .eval-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    .eval-table th,
+    .eval-table td {
+      border: 1px solid #334155;
+      padding: 5px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .eval-table th {
+      background-color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* மாணவர் பெயர்: இடமிருந்து வலமாக */
+    #scoring-table input[data-field="name"],
+    .eval-table td.text-left {
+      text-align: left !important;
+    }
+
+    /* புள்ளி உள்ளீட்டுப் பிழை */
+    .mark-error {
+      border-color: #e11d48 !important;
+      background-color: #fff1f2 !important;
+      color: #be123c !important;
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25);
+    }
+
+    /* புள்ளி பதிவு அட்டவணையில் போதிய இடைவெளி */
+    #scoring-table .act-cell { min-width: 62px; }
+    #scoring-table .se-cell { min-width: 70px; }
+    #scoring-table thead th.act-th { min-width: 62px; }
+    #scoring-table .act-mark-input,
+    #scoring-table .se-mark-input {
+      min-width: 52px;
+      font-size: 13px;
+      padding: 5px 2px;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    #scoring-table input[type=number]::-webkit-outer-spin-button,
+    #scoring-table input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* வெறும் அட்டவணை: வரி இடைவெளி 1.5 */
+    .eval-table.blank-mode th,
+    .eval-table.blank-mode td {
+      line-height: 1.5;
+    }
+    .eval-table.blank-mode td.blank-row-cell {
+      height: 27px;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      main, #tab-print {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+      }
+
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+
+      .print-header-block {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+      }
+
+      .print-meta-grid {
+        margin-bottom: 6px !important;
+        gap: 2px 12px !important;
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+      }
+
+      .eval-table {
+        width: 100% !important;
+        table-layout: auto !important;
+      }
+
+      .eval-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .eval-table th,
+      .eval-table td {
+        border: 1px solid #000000 !important;
+        padding: 2px 3px !important;
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+        height: 18px !important;
+        min-height: 0 !important;
+      }
+
+      .eval-table th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+      }
+
+      .eval-table td.blank-row-cell {
+        height: 18px !important;
+        padding: 2px 3px !important;
+      }
+
+      .eval-table.blank-mode th,
+      .eval-table.blank-mode td {
+        line-height: 1.5 !important;
+      }
+
+      .eval-table.blank-mode td.blank-row-cell {
+        height: 27px !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-signature-footer {
+        margin-top: 8px !important;
+        padding-top: 4px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style">
+    @page {
+      size: A4 landscape;
+      margin: 6mm 8mm;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed top-4 right-4 z-50 hidden max-w-sm rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all"></div>
+
+  <!-- Top Header Bar -->
+  <header class="no-print bg-teal-800 text-white shadow-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+      <div>
+        <h1 class="text-lg font-bold sm:text-xl">இறுதி மதிப்பீடு (Summative Evaluation) — மொடியூல் இறுதிப்புள்ளி அட்டவணை</h1>
+        <p class="text-xs text-teal-100">Module Final Marks, Grade, GPV &amp; Credit Calculator (A4 Print Ready)</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <label for="inp-font-family" class="text-xs font-medium text-teal-100">எழுத்துரு:</label>
+          <select id="inp-font-family" class="rounded-lg border border-teal-400/50 bg-teal-900/80 px-2.5 py-1.5 text-xs font-medium text-white focus:outline-none">
+            <option value="'Vijaya', 'Noto Serif Tamil', 'Noto Sans Tamil', serif">விஜயா (Vijaya Unicode)</option>
+            <option value="'Noto Sans Tamil', 'Inter', sans-serif">நோட்டோ சான்ஸ் (Noto Sans Tamil)</option>
+            <option value="'Noto Serif Tamil', 'Vijaya', serif">நோட்டோ செரிஃப் (Noto Serif Tamil)</option>
+            <option value="'Latha', 'Noto Sans Tamil', sans-serif">லதா (Latha Unicode)</option>
+            <option value="'Nirmala UI', 'Noto Sans Tamil', sans-serif">நிர்மலா (Nirmala UI)</option>
+          </select>
+        </div>
+        <button id="btn-reset-all" type="button" class="rounded-lg border border-teal-400/50 bg-teal-700/70 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-600 transition">
+          புதியது (Reset)
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Tab Navigation Bar -->
+    <div class="bg-teal-900/60 border-t border-teal-700/60">
+      <div class="mx-auto flex max-w-7xl gap-1 px-4">
+        <button id="tab-btn-setup" type="button" data-tab="setup"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-white text-white transition">
+          1. அமைப்பு
+        </button>
+        <button id="tab-btn-scoring" type="button" data-tab="scoring"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-teal-200 hover:text-white transition">
+          2. புள்ளியை பதிவு செய்தல்
+        </button>
+        <button id="tab-btn-print" type="button" data-tab="print"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-teal-200 hover:text-white transition">
+          3. அச்சிடுதல் (Print)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pt-6">
+
+    <!-- TAB 1: SETUP (அமைப்பு) -->
+    <div id="tab-setup" class="no-print space-y-6">
+
+      <!-- PART 1: BASIC DETAILS -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">1</span>
+            <h2 class="text-base font-bold text-slate-800 sm:text-lg">முதல் பகுதி: அடிப்படை விடயங்கள்</h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <!-- பாடம் -->
+          <div>
+            <label for="inp-subject" class="mb-1 block text-xs font-semibold text-slate-700">பாடம்</label>
+            <input id="inp-subject" type="text" value="குடியியற் கல்வி" placeholder="உ-ம்: குடியியற் கல்வி"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+
+          <!-- தரம் -->
+          <div>
+            <label for="inp-grade" class="mb-1 block text-xs font-semibold text-slate-700">தரம்</label>
+            <input id="inp-grade" type="text" value="6S" placeholder="உ-ம்: 6S"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+
+          <!-- தவணை -->
+          <div>
+            <label for="inp-term" class="mb-1 block text-xs font-semibold text-slate-700">தவணை (1 / 2 / 3)</label>
+            <select id="inp-term" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+
+          <!-- மொடியூல் -->
+          <div>
+            <label for="inp-module" class="mb-1 block text-xs font-semibold text-slate-700">மொடியூல்</label>
+            <input id="inp-module" type="text" value="1" placeholder="உ-ம்: 1"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+        </div>
+
+        <!-- பாடசாலை -->
+        <div class="mt-4">
+          <label for="inp-school-name" class="mb-1 block text-xs font-semibold text-slate-700">பாடசாலை</label>
+          <input id="inp-school-name" type="text" value="" placeholder="பாடசாலை"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+        </div>
+
+        <!-- School Logo Upload -->
+        <div class="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3.5">
+          <div class="flex items-center gap-3">
+            <div id="logo-preview-box" class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-xs text-slate-400">
+              <span>லோகோ</span>
+            </div>
+            <div>
+              <label for="inp-logo" class="block text-xs font-semibold text-slate-700">பாடசாலை லோகோ (School Logo Upload)</label>
+              <p class="text-[11px] text-slate-500">PNG, JPG அல்லது SVG படத்தைத் தெரிவு செய்யவும்</p>
+            </div>
+          </div>
+          <div class="ml-auto flex items-center gap-2">
+            <label for="inp-logo" class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-teal-700 border border-teal-600 hover:bg-teal-50 transition">
+              லோகோ அப்லோட் செய்
+            </label>
+            <input id="inp-logo" type="file" accept="image/*" class="hidden">
+            <button id="btn-remove-logo" type="button" class="hidden rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+              நீக்கு
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART 2: TABLE CONFIGURATION -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
+            <h2 class="text-base font-bold text-slate-800 sm:text-lg">அட்டவணையை உருவாக்கும் பகுதி</h2>
+          </div>
+        </div>
+
+        <!-- Base Columns (Editable & Removable) -->
+        <div class="mb-6">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label class="text-sm font-semibold text-slate-700">அடிப்படை நிரல்கள் (தேவைக்கேற்ப எடிட் அல்லது நீக்கம் செய்யலாம்)</label>
+            <button id="btn-restore-base-cols" type="button" class="hidden rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 transition">
+              + நீக்கிய நிரல்களை மீட்டமை
+            </button>
+          </div>
+          <div id="base-columns-list" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Excel / CSV Student List Upload -->
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-dashed border-teal-300 bg-teal-50/50 p-4">
+          <div>
+            <h3 class="text-xs font-bold text-teal-900 sm:text-sm">எக்ஸெல் / CSV மாணவர் பட்டியலை அப்லோட் செய்தல்</h3>
+            <p class="text-[11px] text-slate-600">ஏற்கனவே தயாரிக்கப்பட்ட Excel (.xlsx, .xls) அல்லது CSV கோப்பிலுள்ள சுட்டெண், மாணவர் பெயர்களை நேரடியாக உள்ளிடலாம்.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-download-template" type="button" class="rounded-lg border border-teal-700 bg-white px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-50 transition">
+              எக்ஸெல் டெம்ப்ளேட் டவுன்லோட் செய்
+            </button>
+            <label for="inp-excel-upload" class="cursor-pointer rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800 transition">
+              Excel / CSV அப்லோட் செய்
+            </label>
+            <input id="inp-excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+          </div>
+        </div>
+
+        <!-- Student Count, Activity Count, FA %, Summative %, Summative Max Marks -->
+        <div class="mb-5 grid grid-cols-1 gap-4 rounded-lg bg-slate-50 p-4 border border-slate-200 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label for="inp-student-count" class="mb-1 block text-xs font-semibold text-slate-700">மாணவர்களின் எண்ணிக்கை</label>
+            <input id="inp-student-count" type="number" min="1" value="15" placeholder="விரும்பிய எண்ணிக்கை"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+
+          <div>
+            <label for="inp-activity-count" class="mb-1 block text-xs font-semibold text-slate-700">செயற்பாடுகளின் எண்ணிக்கை</label>
+            <select id="inp-activity-count" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6" selected>6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inp-fa-percent" class="mb-1 block text-xs font-semibold text-slate-700">செயற்பாட்டு சதவீதம் (%)</label>
+            <input id="inp-fa-percent" type="number" min="0" max="100" value="50"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+
+          <div>
+            <label for="inp-se-percent" class="mb-1 block text-xs font-semibold text-slate-700">இறுதி மதிப்பீட்டு சதவீதம் (%)</label>
+            <input id="inp-se-percent" type="number" min="0" max="100" value="50"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+
+          <div>
+            <label for="inp-se-max" class="mb-1 block text-xs font-semibold text-slate-700">இறுதி மதிப்பீட்டு மொத்தப் புள்ளி</label>
+            <input id="inp-se-max" type="number" min="1" value="100" placeholder="உ-ம்: 100"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          </div>
+        </div>
+
+        <!-- Per-Activity Max Marks -->
+        <div class="mb-5">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-slate-700">ஒவ்வொரு செயற்பாட்டுக்குமான அதிகபட்ச புள்ளி</h3>
+            <div class="rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900 border border-teal-200">
+              செயற்பாடுகளுக்கான மொத்தப் புள்ளி: <span id="lbl-fa-total-marks">112</span>
+            </div>
+          </div>
+          <div id="activities-config-list" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Grading Scale Reference Accordion / Card -->
+        <details class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <summary class="cursor-pointer text-xs font-semibold text-slate-700">மதிப்பீட்டுத் தரம் மற்றும் Grade Point Value (GPV) அளவுகோல் (தானியங்கி கணிப்பீடு — தேவையாயின் மாற்றலாம்)</summary>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full border-collapse text-xs text-center bg-white">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 px-2 py-1">புள்ளிகள் (Marks)</th>
+                  <th class="border border-slate-300 px-2 py-1">தரம் (Letter Grade)</th>
+                  <th class="border border-slate-300 px-2 py-1">Grade Point Value</th>
+                  <th class="border border-slate-300 px-2 py-1">குறிப்பு (Remarks)</th>
+                  <th class="border border-slate-300 px-2 py-1">மதிப்பு (Credits Earned)</th>
+                </tr>
+              </thead>
+              <tbody id="grading-scale-body"></tbody>
+            </table>
+          </div>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500">தேவையான மதிப்புகளை நேரடியாக மாற்றலாம். "குறைந்தபட்சம்" மாறும்போது உயர்ந்தபட்ச எல்லை தானாக மாறும்.</p>
+            <button id="btn-reset-scale" type="button" class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 transition">
+              இயல்பு அளவுகோலுக்கு மீட்டமை
+            </button>
+          </div>
+        </details>
+
+        <!-- Generate Table Commands -->
+        <div class="flex flex-wrap justify-end gap-3">
+          <button id="btn-generate-blank" type="button" class="inline-flex items-center gap-2 rounded-lg border border-teal-700 bg-white px-5 py-2.5 text-sm font-bold text-teal-800 hover:bg-teal-50 transition">
+            <span>வெறும் அட்டவணை உருவாக்கு (Print)</span>
+          </button>
+          <button id="btn-generate-table" type="button" class="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition">
+            <span>அட்டவணை உருவாக்கு &amp; தொடர்</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- TAB 2: SCORING (புள்ளியை பதிவு செய்தல்) -->
+    <div id="tab-scoring" class="no-print hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 sm:text-base">மாணவர் பெயர்கள் மற்றும் புள்ளிகளைப் பதிவு செய்யவும்</h2>
+          <p class="text-xs text-slate-500">செயற்பாட்டுப் புள்ளிகள் மற்றும் இறுதி மதிப்பீட்டுப் புள்ளிகளை உள்ளிட்டால் மொத்தம், சதவீதம், தரம், GPV மற்றும் Credit தானாகவே கணக்கிடப்படும்.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-student" type="button" class="rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-teal-700 transition">
+            + மாணவரைச் சேர்
+          </button>
+          <button id="btn-add-5-students" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            + 5 நிரைகள்
+          </button>
+          <button id="btn-go-print" type="button" class="rounded-lg bg-indigo-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition">
+            அச்சிடுதல் (Print) பகுதிக்குச் செல் →
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Scoring Table Card -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 text-xs font-normal text-slate-700">
+          <div>
+            <span id="scoring-school-name" class="mr-3"></span>
+            <span>பாடம்: <span id="scoring-subject"></span></span> |
+            <span>தரம்: <span id="scoring-grade"></span></span> |
+            <span>தவணை: <span id="scoring-term"></span></span> |
+            <span>மொடியூல்: <span id="scoring-module"></span></span>
+          </div>
+          <div>FA: <span id="scoring-fa-pct"></span>% | SE: <span id="scoring-se-pct"></span>%</div>
+        </div>
+        <table id="scoring-table" class="eval-table text-xs">
+          <!-- Dynamically rendered -->
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRINT (அச்சிடுதல்) -->
+    <div id="tab-print" class="hidden space-y-4">
+
+      <!-- Print Controls Toolbar (No Print) -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="inp-print-mode" class="text-xs font-semibold text-slate-700">அச்சு வகை:</label>
+            <select id="inp-print-mode" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700">
+              <option value="blank">வெறும் அட்டவணை மட்டும்</option>
+              <option value="filled">மாணவர் புள்ளிகளுடன்</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="inp-print-orientation" class="text-xs font-semibold text-slate-700">A4 பக்க அமைப்பு:</label>
+            <select id="inp-print-orientation" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700">
+              <option value="landscape" selected>கிடைமட்டம் (Landscape)</option>
+              <option value="portrait">செங்குத்து (Portrait)</option>
+            </select>
+          </div>
+          <div id="blank-rows-control" class="flex items-center gap-2">
+            <label for="inp-blank-rows" class="text-xs font-semibold text-slate-700">மாணவர் நிரைகள்:</label>
+            <input id="inp-blank-rows" type="number" min="1" value="15" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-center">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-print-now" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-800 transition">
+            <span>A4 Print செய்</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable A4 Sheet Container -->
+      <div class="print-sheet rounded-xl border border-slate-200 bg-white p-6 shadow-sm overflow-x-auto">
+        <!-- Sheet Header with Logo and Assessment Details (Light/Thin Font) -->
+        <div class="print-header-block mb-3 flex items-start justify-between gap-4 border-b border-slate-700 pb-2.5">
+          <div class="flex items-center gap-3">
+            <img id="sheet-logo-img" src="" alt="School Logo" class="hidden h-12 w-12 object-contain">
+            <div>
+              <div id="sheet-school-name" class="hidden text-sm font-normal text-slate-800"></div>
+              <h2 class="text-sm font-medium text-slate-900 sm:text-base">மொடியூலிற்கான இறுதிப்புள்ளியை கணக்கிடும் ஆவணம் (இறுதி மதிப்பீடு)</h2>
+            </div>
+          </div>
+          <div class="text-right text-xs font-normal text-slate-700">
+            <div>மொத்த மதிப்பீடு: <span class="font-medium text-slate-900">100%</span> (<span id="sheet-fa-pct">50</span>% + <span id="sheet-se-pct">50</span>%)</div>
+          </div>
+        </div>
+
+        <!-- Metadata Grid (Light/Thin Font) -->
+        <div class="print-meta-grid mb-3 grid grid-cols-2 gap-x-6 gap-y-1 text-xs font-normal text-slate-700 sm:grid-cols-4">
+          <div>பாடம்: <span id="sheet-subject" class="text-slate-900"></span></div>
+          <div>தரம்: <span id="sheet-grade" class="text-slate-900"></span></div>
+          <div>தவணை: <span id="sheet-term" class="text-slate-900"></span></div>
+          <div>மொடியூல்: <span id="sheet-module" class="text-slate-900"></span></div>
+        </div>
+
+        <!-- Printable Table -->
+        <div class="overflow-x-auto">
+          <table id="print-table" class="eval-table text-xs">
+            <!-- Dynamically rendered -->
+          </table>
+        </div>
+
+        <!-- Print Footer Signatures -->
+        <div class="print-only print-signature-footer mt-4 pt-2">
+          <div class="flex justify-between text-xs font-normal text-slate-800">
+            <div>ஆசிரியர் கையொப்பம்: .............................................</div>
+            <div>திகதி: .............................................</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tamil_summative_eval_v2';
+
+      const DEFAULT_GRADING_SCALE = [
+        { min: 80, max: 100, grade: 'A',  gpv: '4.00', remarks: 'Excellent',          credit: 'Yes' },
+        { min: 75, max: 79,  grade: 'A-', gpv: '3.67', remarks: 'Extremely Good',     credit: 'Yes' },
+        { min: 70, max: 74,  grade: 'B+', gpv: '3.33', remarks: 'Very Good',          credit: 'Yes' },
+        { min: 65, max: 69,  grade: 'B',  gpv: '3.00', remarks: 'Good',               credit: 'Yes' },
+        { min: 60, max: 64,  grade: 'B-', gpv: '2.67', remarks: 'Fairly Good',        credit: 'Yes' },
+        { min: 55, max: 59,  grade: 'C+', gpv: '2.33', remarks: 'Satisfactory',       credit: 'Yes' },
+        { min: 50, max: 54,  grade: 'C',  gpv: '2.00', remarks: 'Quite Satisfactory', credit: 'Yes' },
+        { min: 45, max: 49,  grade: 'S',  gpv: '1.67', remarks: 'Pass',               credit: 'Yes' },
+        { min: 40, max: 44,  grade: 'D',  gpv: '1.33', remarks: 'Fairly Pass',        credit: 'Yes' },
+        { min: 35, max: 39,  grade: 'E',  gpv: '1.00', remarks: 'Poor',               credit: 'No'  },
+        { min: 0,  max: 34,  grade: 'F',  gpv: '0.00', remarks: 'Extremely Poor',     credit: 'No'  }
+      ];
+
+      function cloneDefaultScale() {
+        return DEFAULT_GRADING_SCALE.map(r => ({ ...r }));
+      }
+
+      let state = {
+        activeTab: 'setup',
+        meta: {
+          schoolName: '',
+          subject: 'குடியியற் கல்வி',
+          grade: '6S',
+          term: '1',
+          module: '1',
+          logoDataUrl: ''
+        },
+        baseColumns: [
+          { id: 'serial', label: 'தொடர் இலக்கம்', active: true, type: 'serial' },
+          { id: 'index', label: 'சுட்டெண்', active: true, type: 'index' },
+          { id: 'name', label: 'மாணவர் பெயர்', active: true, type: 'name' }
+        ],
+        activityCount: 6,
+        activities: [
+          { id: 1, max: 20 },
+          { id: 2, max: 20 },
+          { id: 3, max: 16 },
+          { id: 4, max: 20 },
+          { id: 5, max: 16 },
+          { id: 6, max: 20 }
+        ],
+        faPercent: 50,
+        seMaxMarks: 100,
+        studentCount: 15,
+        printMode: 'blank',
+        fontFamily: "'Vijaya', 'Noto Serif Tamil', 'Noto Sans Tamil', serif",
+        printOrientation: 'landscape',
+        gradingScale: cloneDefaultScale(),
+        students: Array.from({ length: 15 }, (_, i) => ({
+          id: i + 1,
+          indexNo: '',
+          name: '',
+          activityMarks: {},
+          seMark: ''
+        }))
+      };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.meta && parsed.baseColumns && parsed.activities) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {}
+
+      if (!Array.isArray(state.gradingScale) || state.gradingScale.length === 0) {
+        state.gradingScale = cloneDefaultScale();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // DOM Elements
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabSetup = document.getElementById('tab-setup');
+      const tabScoring = document.getElementById('tab-scoring');
+      const tabPrint = document.getElementById('tab-print');
+
+      const inpSchoolName = document.getElementById('inp-school-name');
+      const inpSubject = document.getElementById('inp-subject');
+      const inpGrade = document.getElementById('inp-grade');
+      const inpTerm = document.getElementById('inp-term');
+      const inpModule = document.getElementById('inp-module');
+      const inpLogo = document.getElementById('inp-logo');
+      const btnRemoveLogo = document.getElementById('btn-remove-logo');
+      const logoPreviewBox = document.getElementById('logo-preview-box');
+
+      const baseColumnsList = document.getElementById('base-columns-list');
+      const btnRestoreBaseCols = document.getElementById('btn-restore-base-cols');
+      const inpExcelUpload = document.getElementById('inp-excel-upload');
+      const inpStudentCount = document.getElementById('inp-student-count');
+      const inpActivityCount = document.getElementById('inp-activity-count');
+      const inpFaPercent = document.getElementById('inp-fa-percent');
+      const inpSePercent = document.getElementById('inp-se-percent');
+      const inpSeMax = document.getElementById('inp-se-max');
+      const lblFaTotalMarks = document.getElementById('lbl-fa-total-marks');
+      const activitiesConfigList = document.getElementById('activities-config-list');
+      const btnDownloadTemplate = document.getElementById('btn-download-template');
+      const gradingScaleBody = document.getElementById('grading-scale-body');
+      const btnResetScale = document.getElementById('btn-reset-scale');
+      const btnGenerateBlank = document.getElementById('btn-generate-blank');
+      const btnGenerateTable = document.getElementById('btn-generate-table');
+
+      const btnAddStudent = document.getElementById('btn-add-student');
+      const btnAdd5Students = document.getElementById('btn-add-5-students');
+      const btnGoPrint = document.getElementById('btn-go-print');
+      const scoringTable = document.getElementById('scoring-table');
+      const scoringSchoolName = document.getElementById('scoring-school-name');
+      const scoringSubject = document.getElementById('scoring-subject');
+      const scoringGrade = document.getElementById('scoring-grade');
+      const scoringTerm = document.getElementById('scoring-term');
+      const scoringModule = document.getElementById('scoring-module');
+      const scoringFaPct = document.getElementById('scoring-fa-pct');
+      const scoringSePct = document.getElementById('scoring-se-pct');
+
+      const inpPrintMode = document.getElementById('inp-print-mode');
+      const inpPrintOrientation = document.getElementById('inp-print-orientation');
+      const inpBlankRows = document.getElementById('inp-blank-rows');
+      const blankRowsControl = document.getElementById('blank-rows-control');
+      const btnPrintNow = document.getElementById('btn-print-now');
+      const printTable = document.getElementById('print-table');
+
+      const inpFontFamily = document.getElementById('inp-font-family');
+      const btnResetAll = document.getElementById('btn-reset-all');
+
+      const sheetLogoImg = document.getElementById('sheet-logo-img');
+      const sheetSchoolName = document.getElementById('sheet-school-name');
+      const sheetSubject = document.getElementById('sheet-subject');
+      const sheetGrade = document.getElementById('sheet-grade');
+      const sheetTerm = document.getElementById('sheet-term');
+      const sheetModule = document.getElementById('sheet-module');
+      const sheetFaPct = document.getElementById('sheet-fa-pct');
+      const sheetSePct = document.getElementById('sheet-se-pct');
+      const dynamicPageStyle = document.getElementById('dynamic-page-style');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function applyFontFamily() {
+        const font = state.fontFamily || "'Vijaya', 'Noto Serif Tamil', 'Noto Sans Tamil', serif";
+        document.body.style.fontFamily = font;
+        inpFontFamily.value = font;
+      }
+
+      function updatePageOrientationStyle() {
+        const ori = state.printOrientation === 'portrait' ? 'portrait' : 'landscape';
+        const margin = ori === 'landscape' ? '6mm 8mm' : '8mm';
+        dynamicPageStyle.textContent = `@page { size: A4 ${ori}; margin: ${margin}; }`;
+      }
+
+      function getFaMaxTotal() {
+        return state.activities.reduce((sum, a) => sum + (Number(a.max) || 0), 0);
+      }
+
+      function getSePercent() {
+        const fa = Math.max(0, Math.min(100, Number(state.faPercent) || 0));
+        return Math.max(0, 100 - fa);
+      }
+
+      function lookupGrade(total100) {
+        const rounded = Math.max(0, Math.min(100, Math.round(total100)));
+        const sorted = [...state.gradingScale].sort((a, b) => Number(b.min) - Number(a.min));
+        for (const row of sorted) {
+          if (rounded >= Number(row.min)) {
+            return row;
+          }
+        }
+        return sorted[sorted.length - 1];
+      }
+
+      function formatScore(num) {
+        if (num === '' || num === null || num === undefined || isNaN(num)) return '';
+        const rounded = Math.round(num * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      function computeStudentResults(student) {
+        const faMax = getFaMaxTotal();
+        const faPctWeight = Math.max(0, Math.min(100, Number(state.faPercent) || 0));
+        const sePctWeight = getSePercent();
+        const seMax = Math.max(1, Number(state.seMaxMarks) || 100);
+
+        let hasAnyFa = false;
+        let faSum = 0;
+        state.activities.forEach((act, idx) => {
+          const raw = student.activityMarks ? student.activityMarks[idx] : '';
+          if (raw !== '' && raw !== undefined && raw !== null && !isNaN(Number(raw))) {
+            hasAnyFa = true;
+            faSum += Number(raw);
+          }
+        });
+
+        const hasSe = student.seMark !== '' && student.seMark !== undefined && student.seMark !== null && !isNaN(Number(student.seMark));
+        const seRaw = hasSe ? Number(student.seMark) : 0;
+
+        const faWeighted = hasAnyFa && faMax > 0 ? (faSum / faMax) * faPctWeight : 0;
+        const seWeighted = hasSe ? (seRaw / seMax) * sePctWeight : 0;
+
+        const hasAnyInput = hasAnyFa || hasSe;
+        const total100 = faWeighted + seWeighted;
+        const gradeInfo = hasAnyInput ? lookupGrade(total100) : null;
+
+        return {
+          hasAnyFa,
+          hasSe,
+          hasAnyInput,
+          faSum: hasAnyFa ? faSum : '',
+          faWeighted: hasAnyFa ? faWeighted : '',
+          seWeighted: hasSe ? seWeighted : '',
+          total100: hasAnyInput ? total100 : '',
+          grade: gradeInfo ? gradeInfo.grade : '',
+          gpv: gradeInfo ? gradeInfo.gpv : '',
+          credit: gradeInfo ? gradeInfo.credit : ''
+        };
+      }
+
+      function syncStudentRowsLength(count) {
+        const parsed = parseInt(count, 10);
+        const target = (!isNaN(parsed) && parsed >= 1) ? parsed : 15;
+        state.studentCount = target;
+        while (state.students.length < target) {
+          state.students.push({
+            id: Date.now() + state.students.length,
+            indexNo: '',
+            name: '',
+            activityMarks: {},
+            seMark: ''
+          });
+        }
+        if (state.students.length > target) {
+          state.students = state.students.slice(0, target);
+        }
+      }
+
+      function ensureActivitiesLength(count) {
+        const defaults = [20, 20, 16, 20, 16, 20];
+        while (state.activities.length < count) {
+          const idx = state.activities.length;
+          state.activities.push({ id: idx + 1, max: defaults[idx] || 20 });
+        }
+        if (state.activities.length > count) {
+          state.activities = state.activities.slice(0, count);
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+
+        tabSetup.classList.toggle('hidden', tabName !== 'setup');
+        tabScoring.classList.toggle('hidden', tabName !== 'scoring');
+        tabPrint.classList.toggle('hidden', tabName !== 'print');
+
+        tabButtons.forEach(btn => {
+          const isActive = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('border-white', isActive);
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+          btn.classList.toggle('text-teal-200', !isActive);
+        });
+
+        if (tabName === 'scoring') {
+          renderScoringTable();
+        } else if (tabName === 'print') {
+          renderPrintView();
+        }
+      }
+
+      function syncMetaInputs() {
+        inpSchoolName.value = state.meta.schoolName || '';
+        inpSubject.value = state.meta.subject;
+        inpGrade.value = state.meta.grade;
+        inpTerm.value = state.meta.term;
+        inpModule.value = state.meta.module;
+        syncStudentRowsLength(state.studentCount || 15);
+        inpStudentCount.value = String(state.studentCount);
+        inpActivityCount.value = String(state.activityCount);
+        inpFaPercent.value = String(state.faPercent);
+        inpSePercent.value = String(getSePercent());
+        inpSeMax.value = String(state.seMaxMarks);
+        inpBlankRows.value = String(state.studentCount);
+        inpPrintMode.value = state.printMode || 'blank';
+        inpPrintOrientation.value = state.printOrientation || 'landscape';
+        applyFontFamily();
+        updatePageOrientationStyle();
+        renderLogoPreview();
+      }
+
+      function renderLogoPreview() {
+        if (state.meta.logoDataUrl) {
+          logoPreviewBox.innerHTML = `<img src="${state.meta.logoDataUrl}" alt="Logo" class="h-full w-full object-contain">`;
+          btnRemoveLogo.classList.remove('hidden');
+          sheetLogoImg.src = state.meta.logoDataUrl;
+          sheetLogoImg.classList.remove('hidden');
+        } else {
+          logoPreviewBox.innerHTML = '<span>லோகோ</span>';
+          btnRemoveLogo.classList.add('hidden');
+          sheetLogoImg.src = '';
+          sheetLogoImg.classList.add('hidden');
+        }
+      }
+
+      function renderBaseColumns() {
+        const activeCols = state.baseColumns.filter(c => c.active);
+        const hasInactive = state.baseColumns.some(c => !c.active);
+        btnRestoreBaseCols.classList.toggle('hidden', !hasInactive);
+
+        if (activeCols.length === 0) {
+          baseColumnsList.innerHTML = '<div class="col-span-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">அடிப்படை நிரல்கள் அனைத்தும் நீக்கப்பட்டுள்ளன. தேவைப்படின் "நீக்கிய நிரல்களை மீட்டமை" என்பதை அழுத்தவும்.</div>';
+          return;
+        }
+
+        baseColumnsList.innerHTML = activeCols.map(col => `
+          <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <input type="text" data-col-id="${col.id}" value="${escapeHtml(col.label)}"
+              class="base-col-input w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none">
+            <button type="button" data-remove-col="${col.id}" title="நீக்கு"
+              class="remove-col-btn shrink-0 rounded border border-rose-200 bg-white px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+              நீக்கு
+            </button>
+          </div>
+        `).join('');
+
+        baseColumnsList.querySelectorAll('.base-col-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const id = e.target.getAttribute('data-col-id');
+            const col = state.baseColumns.find(c => c.id === id);
+            if (col) {
+              col.label = e.target.value;
+              saveState();
+            }
+          });
+        });
+
+        baseColumnsList.querySelectorAll('.remove-col-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.getAttribute('data-remove-col');
+            const col = state.baseColumns.find(c => c.id === id);
+            if (col) {
+              col.active = false;
+              saveState();
+              renderBaseColumns();
+            }
+          });
+        });
+      }
+
+      function renderActivitiesConfig() {
+        ensureActivitiesLength(state.activityCount);
+        lblFaTotalMarks.textContent = String(getFaMaxTotal());
+
+        activitiesConfigList.innerHTML = state.activities.map((act, idx) => `
+          <div class="rounded-lg border border-slate-200 bg-white p-2.5">
+            <label class="mb-1 block text-xs font-semibold text-teal-800">செயற்பாடு ${idx + 1}</label>
+            <input type="number" min="1" data-act-idx="${idx}" value="${act.max}"
+              class="act-max-input w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-medium text-center focus:border-teal-600 focus:outline-none">
+          </div>
+        `).join('');
+
+        activitiesConfigList.querySelectorAll('.act-max-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const idx = Number(e.target.getAttribute('data-act-idx'));
+            const val = parseInt(e.target.value, 10);
+            state.activities[idx].max = (!isNaN(val) && val >= 0) ? val : 0;
+            lblFaTotalMarks.textContent = String(getFaMaxTotal());
+            saveState();
+          });
+        });
+      }
+
+      function updateScaleMaxCells() {
+        gradingScaleBody.querySelectorAll('[data-scale-max]').forEach(cell => {
+          const i = Number(cell.getAttribute('data-scale-max'));
+          cell.textContent = i === 0 ? '100' : String(Number(state.gradingScale[i - 1].min) - 1);
+        });
+      }
+
+      function renderGradingScale() {
+        const cellCls = 'border border-slate-300 p-0.5';
+        const inCls = 'w-full rounded border border-slate-200 px-1.5 py-1 text-center text-xs focus:border-teal-600 focus:outline-none';
+        const last = state.gradingScale.length - 1;
+        gradingScaleBody.innerHTML = state.gradingScale.map((row, i) => `
+          <tr>
+            <td class="${cellCls}">
+              <div class="flex items-center justify-center gap-1">
+                <input type="number" min="0" max="100" data-scale-idx="${i}" data-scale-field="min" value="${escapeHtml(String(row.min))}" ${i === last ? 'readonly' : ''}
+                  class="scale-input w-16 rounded border border-slate-200 px-1.5 py-1 text-center text-xs focus:border-teal-600 focus:outline-none ${i === last ? 'bg-slate-100' : ''}">
+                <span>-</span>
+                <span data-scale-max="${i}" class="inline-block w-8"></span>
+              </div>
+            </td>
+            <td class="${cellCls}"><input type="text" data-scale-idx="${i}" data-scale-field="grade" value="${escapeHtml(String(row.grade))}" class="scale-input ${inCls}"></td>
+            <td class="${cellCls}"><input type="text" data-scale-idx="${i}" data-scale-field="gpv" value="${escapeHtml(String(row.gpv))}" class="scale-input ${inCls}"></td>
+            <td class="${cellCls}"><input type="text" data-scale-idx="${i}" data-scale-field="remarks" value="${escapeHtml(String(row.remarks))}" class="scale-input ${inCls}"></td>
+            <td class="${cellCls}">
+              <select data-scale-idx="${i}" data-scale-field="credit" class="scale-input w-full rounded border border-slate-200 bg-white px-1.5 py-1 text-center text-xs focus:border-teal-600 focus:outline-none">
+                <option value="Yes" ${row.credit === 'Yes' ? 'selected' : ''}>Yes</option>
+                <option value="No" ${row.credit === 'No' ? 'selected' : ''}>No</option>
+              </select>
+            </td>
+          </tr>
+        `).join('');
+        updateScaleMaxCells();
+
+        gradingScaleBody.querySelectorAll('.scale-input').forEach(el => {
+          const handler = () => {
+            const i = Number(el.getAttribute('data-scale-idx'));
+            const field = el.getAttribute('data-scale-field');
+            if (field === 'min') {
+              const v = parseInt(el.value, 10);
+              if (isNaN(v)) return;
+              state.gradingScale[i].min = Math.max(0, Math.min(100, v));
+              updateScaleMaxCells();
+            } else {
+              state.gradingScale[i][field] = el.value;
+            }
+            saveState();
+          };
+          el.addEventListener('input', handler);
+          el.addEventListener('change', handler);
+        });
+      }
+
+      function flagMarkError(el, msg) {
+        el.classList.add('mark-error');
+        showToast(msg);
+        setTimeout(() => el.classList.remove('mark-error'), 1500);
+      }
+
+      function buildTableHeaderHtml(includeDeleteCol) {
+        const activeBaseCols = state.baseColumns.filter(c => c.active);
+        const faTotal = getFaMaxTotal();
+        const faPct = Math.max(0, Math.min(100, Number(state.faPercent) || 0));
+        const sePct = getSePercent();
+        const actCount = state.activities.length;
+
+        let row1 = '<tr>';
+        activeBaseCols.forEach(col => {
+          const w = col.type === 'serial' ? 'w-10' : col.type === 'index' ? 'w-20' : 'min-w-[130px]';
+          row1 += `<th rowspan="3" class="${w}">${escapeHtml(col.label)}</th>`;
+        });
+        row1 += `<th colspan="${actCount + 2}">Formative Assessment - ${faPct}%</th>`;
+        row1 += `<th rowspan="3" class="w-16">Summative Evaluation<br>${sePct}%</th>`;
+        row1 += `<th rowspan="3" class="w-16">மொத்தப் புள்ளி 100%<br>(${faPct}%+${sePct}%)</th>`;
+        row1 += `<th rowspan="3" class="w-14">தரம்<br>(Letter Grade)</th>`;
+        row1 += `<th rowspan="3" class="w-14">Grade Point Value (GPV)</th>`;
+        row1 += `<th rowspan="3" class="w-14">மதிப்பு (Credit)<br>Yes/No</th>`;
+        if (includeDeleteCol) {
+          row1 += `<th rowspan="3" class="no-print w-10 text-slate-500">நீக்கு</th>`;
+        }
+        row1 += '</tr>';
+
+        let row2 = '<tr>';
+        row2 += `<th colspan="${actCount}">Activity</th>`;
+        row2 += `<th rowspan="2" class="w-14">Total marks<br>${faTotal}</th>`;
+        row2 += `<th rowspan="2" class="w-12">${faPct}%</th>`;
+        row2 += '</tr>';
+
+        let row3 = '<tr>';
+        state.activities.forEach((act, idx) => {
+          row3 += `<th class="w-10 act-th">${idx + 1}<br><span class="text-[10px] font-normal text-slate-600">${act.max}</span></th>`;
+        });
+        row3 += '</tr>';
+
+        return `<thead>${row1}${row2}${row3}</thead>`;
+      }
+
+      // TAB 2: Interactive Scoring Table
+      function renderScoringTable() {
+        const sName = (state.meta.schoolName || '').trim();
+        scoringSchoolName.textContent = sName ? `பாடசாலை: ${sName} |` : '';
+        scoringSubject.textContent = state.meta.subject || '-';
+        scoringGrade.textContent = state.meta.grade || '-';
+        scoringTerm.textContent = state.meta.term || '-';
+        scoringModule.textContent = state.meta.module || '-';
+        scoringFaPct.textContent = String(state.faPercent);
+        scoringSePct.textContent = String(getSePercent());
+
+        const activeBaseCols = state.baseColumns.filter(c => c.active);
+        const theadHtml = buildTableHeaderHtml(true);
+
+        let tbodyHtml = '';
+        state.students.forEach((student, sIdx) => {
+          const res = computeStudentResults(student);
+          tbodyHtml += `<tr data-student-idx="${sIdx}">`;
+
+          activeBaseCols.forEach(col => {
+            if (col.type === 'serial') {
+              tbodyHtml += `<td class="font-medium text-slate-700">${sIdx + 1}</td>`;
+            } else if (col.type === 'index') {
+              tbodyHtml += `
+                <td class="p-1">
+                  <input type="text" data-s-idx="${sIdx}" data-field="indexNo" value="${escapeHtml(student.indexNo)}" placeholder="சுட்டெண்"
+                    class="student-text-input w-full rounded border border-slate-200 px-1 py-1 text-center text-xs focus:border-teal-600 focus:outline-none">
+                </td>`;
+            } else if (col.type === 'name') {
+              tbodyHtml += `
+                <td class="p-1">
+                  <input type="text" data-s-idx="${sIdx}" data-field="name" value="${escapeHtml(student.name)}" placeholder="மாணவர் பெயர்"
+                    class="student-text-input w-full rounded border border-slate-200 px-1.5 py-1 text-left text-xs focus:border-teal-600 focus:outline-none">
+                </td>`;
+            }
+          });
+
+          state.activities.forEach((act, aIdx) => {
+            const val = student.activityMarks && student.activityMarks[aIdx] !== undefined ? student.activityMarks[aIdx] : '';
+            const over = val !== '' && !isNaN(Number(val)) && (Number(val) > Number(act.max) || Number(val) < 0);
+            tbodyHtml += `
+              <td class="p-0.5 act-cell">
+                <input type="number" min="0" max="${act.max}" step="0.5" data-s-idx="${sIdx}" data-a-idx="${aIdx}" value="${escapeHtml(String(val))}"
+                  class="act-mark-input w-full rounded border border-slate-200 px-1 py-1 text-center text-xs focus:border-teal-600 focus:outline-none${over ? ' mark-error' : ''}">
+              </td>`;
+          });
+
+          tbodyHtml += `<td class="cell-fa-sum font-semibold text-slate-800 bg-slate-50">${res.faSum !== '' ? formatScore(res.faSum) : ''}</td>`;
+          tbodyHtml += `<td class="cell-fa-pct font-semibold text-teal-800 bg-teal-50/40">${res.faWeighted !== '' ? formatScore(res.faWeighted) : ''}</td>`;
+
+          const seOver = student.seMark !== '' && student.seMark != null && !isNaN(Number(student.seMark)) && (Number(student.seMark) > Number(state.seMaxMarks) || Number(student.seMark) < 0);
+          tbodyHtml += `
+            <td class="p-0.5 se-cell">
+              <input type="number" min="0" max="${state.seMaxMarks}" step="0.5" data-s-idx="${sIdx}" value="${escapeHtml(String(student.seMark ?? ''))}"
+                placeholder="/${state.seMaxMarks}"
+                class="se-mark-input w-full rounded border border-slate-200 px-1 py-1 text-center text-xs focus:border-teal-600 focus:outline-none${seOver ? ' mark-error' : ''}">
+            </td>`;
+
+          tbodyHtml += `<td class="cell-total-100 font-bold text-slate-900 bg-indigo-50/40">${res.total100 !== '' ? formatScore(res.total100) : ''}</td>`;
+          tbodyHtml += `<td class="cell-grade font-bold text-teal-900">${res.grade}</td>`;
+          tbodyHtml += `<td class="cell-gpv text-slate-800">${res.gpv}</td>`;
+          tbodyHtml += `<td class="cell-credit font-semibold ${res.credit === 'Yes' ? 'text-emerald-700' : res.credit === 'No' ? 'text-rose-600' : ''}">${res.credit}</td>`;
+          tbodyHtml += `
+            <td class="no-print p-1">
+              <button type="button" data-del-student="${sIdx}" class="del-student-btn rounded px-1.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50" title="மாணவரை நீக்கு">
+                ✕
+              </button>
+            </td>`;
+          tbodyHtml += '</tr>';
+        });
+
+        scoringTable.innerHTML = `${theadHtml}<tbody>${tbodyHtml}</tbody>`;
+
+        scoringTable.querySelectorAll('.student-text-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const sIdx = Number(e.target.getAttribute('data-s-idx'));
+            const field = e.target.getAttribute('data-field');
+            state.students[sIdx][field] = e.target.value;
+            saveState();
+          });
+        });
+
+        function updateRowCalculatedCells(sIdx) {
+          const row = scoringTable.querySelector(`tr[data-student-idx="${sIdx}"]`);
+          if (!row) return;
+          const res = computeStudentResults(state.students[sIdx]);
+          row.querySelector('.cell-fa-sum').textContent = res.faSum !== '' ? formatScore(res.faSum) : '';
+          row.querySelector('.cell-fa-pct').textContent = res.faWeighted !== '' ? formatScore(res.faWeighted) : '';
+          row.querySelector('.cell-total-100').textContent = res.total100 !== '' ? formatScore(res.total100) : '';
+          row.querySelector('.cell-grade').textContent = res.grade;
+          row.querySelector('.cell-gpv').textContent = res.gpv;
+          const creditEl = row.querySelector('.cell-credit');
+          creditEl.textContent = res.credit;
+          creditEl.className = `cell-credit font-semibold ${res.credit === 'Yes' ? 'text-emerald-700' : res.credit === 'No' ? 'text-rose-600' : ''}`;
+        }
+
+        scoringTable.querySelectorAll('.act-mark-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const sIdx = Number(e.target.getAttribute('data-s-idx'));
+            const aIdx = Number(e.target.getAttribute('data-a-idx'));
+            if (!state.students[sIdx].activityMarks) state.students[sIdx].activityMarks = {};
+            const act = state.activities[aIdx];
+            const typed = e.target.value;
+            if (typed !== '' && !isNaN(Number(typed)) && (Number(typed) > Number(act.max) || Number(typed) < 0)) {
+              const prev = state.students[sIdx].activityMarks[aIdx];
+              e.target.value = (prev !== undefined && prev !== null) ? prev : '';
+              flagMarkError(e.target, `பிழை: செயற்பாடு ${aIdx + 1} இற்கான அதிகபட்சப் புள்ளி ${act.max}. ${typed} பதிவு செய்ய முடியாது.`);
+              return;
+            }
+            e.target.classList.remove('mark-error');
+            state.students[sIdx].activityMarks[aIdx] = typed;
+            saveState();
+            updateRowCalculatedCells(sIdx);
+          });
+        });
+
+        scoringTable.querySelectorAll('.se-mark-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const sIdx = Number(e.target.getAttribute('data-s-idx'));
+            const typed = e.target.value;
+            if (typed !== '' && !isNaN(Number(typed)) && (Number(typed) > Number(state.seMaxMarks) || Number(typed) < 0)) {
+              const prev = state.students[sIdx].seMark;
+              e.target.value = (prev !== undefined && prev !== null) ? prev : '';
+              flagMarkError(e.target, `பிழை: இறுதி மதிப்பீட்டுக்கான அதிகபட்சப் புள்ளி ${state.seMaxMarks}. ${typed} பதிவு செய்ய முடியாது.`);
+              return;
+            }
+            e.target.classList.remove('mark-error');
+            state.students[sIdx].seMark = typed;
+            saveState();
+            updateRowCalculatedCells(sIdx);
+          });
+        });
+
+        scoringTable.querySelectorAll('.del-student-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const sIdx = Number(e.currentTarget.getAttribute('data-del-student'));
+            if (state.students.length <= 1) {
+              showToast('குறைந்தபட்சம் ஒரு மாணவர் நிரை அவசியம்.');
+              return;
+            }
+            state.students.splice(sIdx, 1);
+            state.studentCount = state.students.length;
+            inpStudentCount.value = String(state.studentCount);
+            inpBlankRows.value = String(state.studentCount);
+            saveState();
+            renderScoringTable();
+          });
+        });
+      }
+
+      // TAB 3: Print View
+      function renderPrintHeader() {
+        const sName = (state.meta.schoolName || '').trim();
+        if (sName) {
+          sheetSchoolName.textContent = sName;
+          sheetSchoolName.classList.remove('hidden');
+        } else {
+          sheetSchoolName.textContent = '';
+          sheetSchoolName.classList.add('hidden');
+        }
+        sheetSubject.textContent = state.meta.subject || '-';
+        sheetGrade.textContent = state.meta.grade || '-';
+        sheetTerm.textContent = state.meta.term || '-';
+        sheetModule.textContent = state.meta.module || '-';
+        sheetFaPct.textContent = String(state.faPercent);
+        sheetSePct.textContent = String(getSePercent());
+      }
+
+      function renderPrintView() {
+        renderPrintHeader();
+        const isFilled = state.printMode === 'filled';
+        blankRowsControl.classList.toggle('hidden', isFilled);
+
+        const activeBaseCols = state.baseColumns.filter(c => c.active);
+        const theadHtml = buildTableHeaderHtml(false);
+        let tbodyHtml = '';
+
+        if (!isFilled) {
+          const rowCount = Math.max(1, parseInt(state.studentCount, 10) || 15);
+          const extraCols = state.activities.length + 7; // activities + Total + FA% + SE% + 100% + Grade + GPV + Credit
+          for (let r = 1; r <= rowCount; r++) {
+            tbodyHtml += '<tr>';
+            activeBaseCols.forEach(col => {
+              if (col.type === 'serial') {
+                tbodyHtml += `<td class="blank-row-cell text-slate-700">${r}</td>`;
+              } else {
+                tbodyHtml += `<td class="blank-row-cell"></td>`;
+              }
+            });
+            for (let c = 0; c < extraCols; c++) {
+              tbodyHtml += `<td class="blank-row-cell"></td>`;
+            }
+            tbodyHtml += '</tr>';
+          }
+        } else {
+          state.students.forEach((student, sIdx) => {
+            const res = computeStudentResults(student);
+            tbodyHtml += '<tr>';
+
+            activeBaseCols.forEach(col => {
+              if (col.type === 'serial') {
+                tbodyHtml += `<td class="text-slate-700">${sIdx + 1}</td>`;
+              } else if (col.type === 'index') {
+                tbodyHtml += `<td class="text-center">${escapeHtml(student.indexNo || '')}</td>`;
+              } else if (col.type === 'name') {
+                tbodyHtml += `<td class="text-left px-2">${escapeHtml(student.name || '')}</td>`;
+              }
+            });
+
+            state.activities.forEach((act, aIdx) => {
+              const raw = student.activityMarks && student.activityMarks[aIdx] !== undefined ? student.activityMarks[aIdx] : '';
+              tbodyHtml += `<td>${escapeHtml(String(raw))}</td>`;
+            });
+
+            tbodyHtml += `<td>${res.faSum !== '' ? formatScore(res.faSum) : ''}</td>`;
+            tbodyHtml += `<td>${res.faWeighted !== '' ? formatScore(res.faWeighted) : ''}</td>`;
+            tbodyHtml += `<td>${res.seWeighted !== '' ? formatScore(res.seWeighted) : ''}</td>`;
+            tbodyHtml += `<td class="font-bold">${res.total100 !== '' ? formatScore(res.total100) : ''}</td>`;
+            tbodyHtml += `<td class="font-bold">${res.grade}</td>`;
+            tbodyHtml += `<td>${res.gpv}</td>`;
+            tbodyHtml += `<td>${res.credit}</td>`;
+            tbodyHtml += '</tr>';
+          });
+        }
+
+        printTable.classList.toggle('blank-mode', !isFilled);
+        printTable.innerHTML = `${theadHtml}<tbody>${tbodyHtml}</tbody>`;
+      }
+
+      // Excel / CSV Import Handler
+      inpExcelUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel வாசிப்பு நூலகம் ஏற்றப்படவில்லை. CSV கோப்பை முயற்சிக்கவும்.');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+            if (!rows || rows.length === 0) {
+              showToast('கோப்பில் தரவுகள் எதுவும் இல்லை.');
+              return;
+            }
+
+            // Detect header row & columns
+            let startRow = 0;
+            let indexCol = -1;
+            let nameCol = -1;
+
+            const firstRow = rows[0].map(c => String(c).trim().toLowerCase());
+            firstRow.forEach((cell, idx) => {
+              if (cell.includes('சுட்டெண்') || cell.includes('index') || cell.includes('reg') || cell === 'id') {
+                indexCol = idx;
+              }
+              if (cell.includes('பெயர்') || cell.includes('name') || cell.includes('student')) {
+                nameCol = idx;
+              }
+            });
+
+            if (indexCol !== -1 || nameCol !== -1) {
+              startRow = 1;
+            } else {
+              // Fallback: if 2+ cols, col 0 = index (or serial if numeric 1..n), col 1 = name
+              if (rows[0].length >= 3) {
+                indexCol = 1;
+                nameCol = 2;
+              } else if (rows[0].length === 2) {
+                indexCol = 0;
+                nameCol = 1;
+              } else {
+                nameCol = 0;
+              }
+            }
+
+            const imported = [];
+            for (let r = startRow; r < rows.length; r++) {
+              const row = rows[r];
+              const idxVal = indexCol >= 0 && row[indexCol] !== undefined ? String(row[indexCol]).trim() : '';
+              const nameVal = nameCol >= 0 && row[nameCol] !== undefined ? String(row[nameCol]).trim() : '';
+              if (idxVal === '' && nameVal === '') continue;
+              imported.push({
+                id: Date.now() + r,
+                indexNo: idxVal,
+                name: nameVal,
+                activityMarks: {},
+                seMark: ''
+              });
+            }
+
+            if (imported.length === 0) {
+              showToast('மாணவர் விபரங்கள் எதுவும் கண்டறியப்படவில்லை.');
+              return;
+            }
+
+            state.students = imported;
+            state.studentCount = imported.length;
+            inpStudentCount.value = String(imported.length);
+            inpBlankRows.value = String(imported.length);
+            saveState();
+            inpExcelUpload.value = '';
+            showToast(`${imported.length} மாணவர்களின் விபரங்கள் வெற்றிகரமாக அப்லோட் செய்யப்பட்டன!`);
+          } catch (err) {
+            showToast('கோப்பை வாசிப்பதில் பிழை ஏற்பட்டது.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      // Event Listeners: Tabs
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Event Listeners: Part 1
+      [
+        [inpSchoolName, 'schoolName'],
+        [inpSubject, 'subject'],
+        [inpGrade, 'grade'],
+        [inpTerm, 'term'],
+        [inpModule, 'module']
+      ].forEach(([el, key]) => {
+        el.addEventListener('input', () => {
+          state.meta[key] = el.value;
+          saveState();
+        });
+        el.addEventListener('change', () => {
+          state.meta[key] = el.value;
+          saveState();
+        });
+      });
+
+      inpLogo.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          state.meta.logoDataUrl = ev.target.result;
+          saveState();
+          renderLogoPreview();
+          showToast('பாடசாலை லோகோ இணைக்கப்பட்டது.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnRemoveLogo.addEventListener('click', () => {
+        state.meta.logoDataUrl = '';
+        inpLogo.value = '';
+        saveState();
+        renderLogoPreview();
+        showToast('லோகோ நீக்கப்பட்டது.');
+      });
+
+      // Event Listeners: Part 2
+      btnRestoreBaseCols.addEventListener('click', () => {
+        state.baseColumns.forEach(c => { c.active = true; });
+        saveState();
+        renderBaseColumns();
+      });
+
+      inpActivityCount.addEventListener('change', () => {
+        state.activityCount = Number(inpActivityCount.value);
+        ensureActivitiesLength(state.activityCount);
+        saveState();
+        renderActivitiesConfig();
+      });
+
+      inpFaPercent.addEventListener('input', () => {
+        const val = parseInt(inpFaPercent.value, 10);
+        if (!isNaN(val)) {
+          state.faPercent = Math.max(0, Math.min(100, val));
+          inpSePercent.value = String(getSePercent());
+          saveState();
+        }
+      });
+
+      inpSePercent.addEventListener('input', () => {
+        const val = parseInt(inpSePercent.value, 10);
+        if (!isNaN(val)) {
+          const se = Math.max(0, Math.min(100, val));
+          state.faPercent = 100 - se;
+          inpFaPercent.value = String(state.faPercent);
+          saveState();
+        }
+      });
+
+      btnResetScale.addEventListener('click', () => {
+        state.gradingScale = cloneDefaultScale();
+        saveState();
+        renderGradingScale();
+        showToast('தரம் மற்றும் GPV அளவுகோல் இயல்பு நிலைக்கு மீட்டமைக்கப்பட்டது.');
+      });
+
+      btnDownloadTemplate.addEventListener('click', () => {
+        const headers = ['தொடர் இலக்கம்', 'சுட்டெண்', 'மாணவர் பெயர்'];
+        const rows = [headers];
+        for (let i = 1; i <= 60; i++) rows.push([i, '', '']);
+        if (typeof XLSX !== 'undefined') {
+          const ws = XLSX.utils.aoa_to_sheet(rows);
+          ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 40 }];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Students');
+          XLSX.writeFile(wb, 'student_list_template.xlsx');
+        } else {
+          const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'student_list_template.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+        showToast('டெம்ப்ளேட் பதிவிறக்கப்பட்டது. சுட்டெண் மற்றும் மாணவர் பெயர்களை நிரப்பி அப்லோட் செய்யவும்.');
+      });
+
+      inpSeMax.addEventListener('input', () => {
+        const val = parseInt(inpSeMax.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          state.seMaxMarks = val;
+          saveState();
+        }
+      });
+
+      function handleStudentCountChange(val, sourceEl, normalizeEmpty) {
+        const trimmed = String(val).trim();
+        if (trimmed === '') {
+          if (!normalizeEmpty) return;
+          syncStudentRowsLength(15);
+          inpStudentCount.value = '15';
+          inpBlankRows.value = '15';
+          saveState();
+          if (state.activeTab === 'print') renderPrintView();
+          return;
+        }
+        const parsed = parseInt(trimmed, 10);
+        if (isNaN(parsed) || parsed < 1) {
+          if (!normalizeEmpty) return;
+          syncStudentRowsLength(1);
+          inpStudentCount.value = '1';
+          inpBlankRows.value = '1';
+          saveState();
+          if (state.activeTab === 'print') renderPrintView();
+          return;
+        }
+        syncStudentRowsLength(parsed);
+        if (sourceEl !== inpStudentCount) inpStudentCount.value = String(parsed);
+        if (sourceEl !== inpBlankRows) inpBlankRows.value = String(parsed);
+        if (normalizeEmpty) {
+          inpStudentCount.value = String(parsed);
+          inpBlankRows.value = String(parsed);
+        }
+        saveState();
+        if (state.activeTab === 'print') renderPrintView();
+      }
+
+      inpStudentCount.addEventListener('input', () => handleStudentCountChange(inpStudentCount.value, inpStudentCount, false));
+      inpStudentCount.addEventListener('change', () => handleStudentCountChange(inpStudentCount.value, inpStudentCount, true));
+      inpBlankRows.addEventListener('input', () => handleStudentCountChange(inpBlankRows.value, inpBlankRows, false));
+      inpBlankRows.addEventListener('change', () => handleStudentCountChange(inpBlankRows.value, inpBlankRows, true));
+
+      btnGenerateBlank.addEventListener('click', () => {
+        state.printMode = 'blank';
+        inpPrintMode.value = 'blank';
+        switchTab('print');
+        showToast('வெறும் இறுதி மதிப்பீட்டு அட்டவணை தயாரானது.');
+      });
+
+      btnGenerateTable.addEventListener('click', () => {
+        switchTab('scoring');
+        showToast('மாணவர் புள்ளிகள் பதிவு செய்யும் பகுதிக்குச் சென்றீர்கள்.');
+      });
+
+      // Event Listeners: Tab 2 (Scoring)
+      btnAddStudent.addEventListener('click', () => {
+        state.students.push({
+          id: Date.now(),
+          indexNo: '',
+          name: '',
+          activityMarks: {},
+          seMark: ''
+        });
+        state.studentCount = state.students.length;
+        inpStudentCount.value = String(state.studentCount);
+        inpBlankRows.value = String(state.studentCount);
+        saveState();
+        renderScoringTable();
+      });
+
+      btnAdd5Students.addEventListener('click', () => {
+        const now = Date.now();
+        for (let i = 0; i < 5; i++) {
+          state.students.push({
+            id: now + i,
+            indexNo: '',
+            name: '',
+            activityMarks: {},
+            seMark: ''
+          });
+        }
+        state.studentCount = state.students.length;
+        inpStudentCount.value = String(state.studentCount);
+        inpBlankRows.value = String(state.studentCount);
+        saveState();
+        renderScoringTable();
+      });
+
+      btnGoPrint.addEventListener('click', () => {
+        state.printMode = 'filled';
+        inpPrintMode.value = 'filled';
+        switchTab('print');
+      });
+
+      // Event Listeners: Tab 3 (Print)
+      inpPrintMode.addEventListener('change', () => {
+        state.printMode = inpPrintMode.value;
+        saveState();
+        renderPrintView();
+      });
+
+      inpPrintOrientation.addEventListener('change', () => {
+        state.printOrientation = inpPrintOrientation.value;
+        updatePageOrientationStyle();
+        saveState();
+      });
+
+      btnPrintNow.addEventListener('click', () => {
+        window.print();
+      });
+
+      inpFontFamily.addEventListener('change', () => {
+        state.fontFamily = inpFontFamily.value;
+        applyFontFamily();
+        saveState();
+      });
+
+      btnResetAll.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        state = {
+          activeTab: 'setup',
+          meta: {
+            schoolName: '',
+            subject: 'குடியியற் கல்வி',
+            grade: '6S',
+            term: '1',
+            module: '1',
+            logoDataUrl: ''
+          },
+          baseColumns: [
+            { id: 'serial', label: 'தொடர் இலக்கம்', active: true, type: 'serial' },
+            { id: 'index', label: 'சுட்டெண்', active: true, type: 'index' },
+            { id: 'name', label: 'மாணவர் பெயர்', active: true, type: 'name' }
+          ],
+          activityCount: 6,
+          activities: [
+            { id: 1, max: 20 },
+            { id: 2, max: 20 },
+            { id: 3, max: 16 },
+            { id: 4, max: 20 },
+            { id: 5, max: 16 },
+            { id: 6, max: 20 }
+          ],
+          faPercent: 50,
+          seMaxMarks: 100,
+          studentCount: 15,
+          printMode: 'blank',
+          fontFamily: "'Vijaya', 'Noto Serif Tamil', 'Noto Sans Tamil', serif",
+          printOrientation: 'landscape',
+          gradingScale: cloneDefaultScale(),
+          students: Array.from({ length: 15 }, (_, i) => ({
+            id: i + 1,
+            indexNo: '',
+            name: '',
+            activityMarks: {},
+            seMark: ''
+          }))
+        };
+        inpLogo.value = '';
+        inpExcelUpload.value = '';
+        syncMetaInputs();
+        renderBaseColumns();
+        renderActivitiesConfig();
+        renderGradingScale();
+        switchTab('setup');
+        showToast('அனைத்து விபரங்களும் மீட்டமைக்கப்பட்டன.');
+      });
+
+      // Initialize UI
+      syncMetaInputs();
+      renderBaseColumns();
+      renderActivitiesConfig();
+      renderGradingScale();
+      switchTab(state.activeTab || 'setup');
+    })();
+  </script>
+</body>
+</html>
